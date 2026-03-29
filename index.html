@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern QR Code Scanner</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- html5-qrcode Library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <!-- qrcode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-qrcode"></i>
+                <h1>QR Studio</h1>
+            </div>
+            <button id="theme-toggle" class="icon-btn" aria-label="Toggle Dark/Light Mode">
+                <i class="fa-solid fa-sun" id="theme-icon"></i>
+            </button>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs glass-panel">
+            <button class="tab-btn active" data-tab="scan-tab">
+                <i class="fa-solid fa-camera"></i> Scan QR
+            </button>
+            <button class="tab-btn" data-tab="generate-tab">
+                <i class="fa-solid fa-plus-square"></i> Generate QR
+            </button>
+        </div>
+
+        <main class="main-content" id="scan-tab">
+            <!-- Scanner Section -->
+            <section class="scanner-section glass-panel">
+                <div class="scanner-header">
+                    <h2><i class="fa-solid fa-camera"></i> Scan Output</h2>
+                </div>
+
+                <div id="reader" class="reader-container">
+                    <!-- Scanner video/UI injects here -->
+                    <div id="reader-placeholder" class="placeholder">
+                        <i class="fa-solid fa-expand"></i>
+                        <p>Camera is currently off</p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="btn-start" class="btn primary-btn" onclick="startScanner()">
+                        <i class="fa-solid fa-camera"></i> Start Camera
+                    </button>
+                    <button id="btn-stop" class="btn danger-btn hidden" onclick="stopScanner()">
+                        <i class="fa-solid fa-camera-viewfinder"></i> Stop Camera
+                    </button>
+                    <div class="upload-wrapper">
+                        <input type="file" id="qr-input-file" accept="image/*" class="hidden-input"
+                            onchange="handleFileUpload(event)">
+                        <label for="qr-input-file" class="btn secondary-btn">
+                            <i class="fa-solid fa-image"></i> Upload Image
+                        </label>
+                    </div>
+                </div>
+
+                <div id="scan-status" class="status-indicator">Ready to scan.</div>
+            </section>
+
+            <!-- Results & History Section -->
+            <div class="side-panel">
+                <section class="result-section glass-panel">
+                    <h2><i class="fa-solid fa-bolt"></i> Scan Result</h2>
+                    <div class="result-box">
+                        <p id="result-text" class="placeholder-text">No QR code detected yet.</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="btn-copy" class="btn icon-text-btn" onclick="copyResult()" disabled>
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                        <button id="btn-open" class="btn icon-text-btn" onclick="openLink()" disabled>
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link
+                        </button>
+                    </div>
+                </section>
+
+                <section class="history-section glass-panel">
+                    <div class="history-header">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Scans</h2>
+                        <span class="history-count">Last 5</span>
+                    </div>
+                    <ul id="history-list" class="history-list">
+                        <li class="empty-history">No scan history for this session.</li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+
+        <main class="main-content hidden-tab" id="generate-tab">
+            <section class="generator-input-section glass-panel">
+                <div class="scanner-header">
+                    <h2><i class="fa-solid fa-keyboard"></i> Enter Content</h2>
+                </div>
+
+                <div class="input-group">
+                    <label for="generate-text">Text or URL to encode:</label>
+                    <textarea id="generate-text" placeholder="https://example.com or any text..." rows="4"></textarea>
+                </div>
+
+                <div class="controls generator-controls">
+                    <button id="btn-generate" class="btn primary-btn" onclick="generateQR()">
+                        <i class="fa-solid fa-qrcode"></i> Generate QR Code
+                    </button>
+                    <button id="btn-clear-gen" class="btn secondary-btn" onclick="clearGenerator()">
+                        <i class="fa-solid fa-trash"></i> Clear
+                    </button>
+                </div>
+            </section>
+
+            <section class="generator-result-section glass-panel">
+                <div class="scanner-header">
+                    <h2><i class="fa-solid fa-image"></i> Your QR Code</h2>
+                </div>
+
+                <div class="qr-output-container">
+                    <div id="qrcode-output" class="qrcode-canvas">
+                        <p class="placeholder-text" id="gen-placeholder">Generated QR code will appear here</p>
+                    </div>
+                </div>
+
+                <div class="action-buttons generate-actions">
+                    <button id="btn-download-qr" class="btn icon-text-btn" onclick="downloadQR()" disabled>
+                        <i class="fa-solid fa-download"></i> Download PNG
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Modern Web QR Scanner &copy; 2026</p>
+        </footer>
+
+        <!-- Toast Notification Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
